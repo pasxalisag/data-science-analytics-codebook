@@ -1,63 +1,125 @@
 # Data Science & Analytics Codebook
-## 01 · Preserve sales lines when attaching notes
 
-A sales coordinator needs one delivery note on one product line. Joining by order would attach it to the wrong product as well. Expanding two matching notes would count revenue twice. This recipe uses a stable line key and attaches a value only when exactly one row matches.
+A growing collection of reusable code, analytical methods,
+validation routines and practical solutions for data science,
+business intelligence and reporting automation.
 
-### Run the checks in Excel
+The codebook is developed alongside hands-on projects,
+with an emphasis on reproducibility, maintainability
+and business applications.
 
-1. Open a blank workbook. Select **Data → Get Data → From Other Sources → Blank Query**.
-2. Open [RunChecks.pq](power_query/08_testing/RunChecks.pq) as plain text in VS Code. Copy the entire file into **Home → Advanced Editor**, replacing the placeholder.
-3. Select **Done**. Expect 20 rows with `Result = PASS`. Filter for `FAIL` or `ERROR` to investigate. In the two tests that expect a blank note, `null` is intentional.
-4. Close the workbook without saving if you only wanted a trial. The query contains its own sample rows and functions. It does not read or modify an external file.
+## Objectives
 
-### Reuse in another workbook
+- Build reusable solutions for common analytical problems.
+- Standardize data preparation and validation workflows.
+- Document implementation methods and limitations.
+- Reduce development time across recurring analytical tasks.
+- Maintain tested examples for future projects.
+- Connect technical implementation with business requirements.
 
-Create one blank Power Query query per file. Use the exact name in the first column. Copy each file into its own Advanced Editor. Keep functions as connections. The self-contained test query is optional.
+## Available Modules
 
-| Query | File | Purpose |
+| Module | Topics | Status |
 |---|---|---|
-| fnIsMissing | [M](power_query/06_custom_functions/fnIsMissing.pq) | Recognize null, empty text and whitespace. Keep zero and false. |
-| fnFindMissingValues | [M](power_query/04_data_validation/fnFindMissingValues.pq) | Return rows whose chosen field is missing. Requires fnIsMissing. |
-| fnAddUniqueLookup | [M](power_query/05_merging_joining/fnAddUniqueLookup.pq) | Preserve the original rows and add a single lookup value and its status. Requires fnIsMissing. |
-| Example | [M](case_studies/sales_operations_automation/example.pq) | Run the two-line example after creating the functions. |
+| [Power Query](power_query/README.md) | Data validation, custom functions, safe merging and testing | Available |
+| [Case Studies](case_studies/) | Practical applications of reusable techniques | Available |
 
-For a workbook that already has queries named `stg_Sales` and `stg_Notes`, use this expression in a new blank query.
+## Planned Modules
 
-```powerquery
-fnAddUniqueLookup(stg_Sales, stg_Notes, "LineID", "LineID", "Note", "Note")
-```
+| Module | Scope |
+|---|---|
+| Python | Data processing, automation and reusable functions |
+| SQL | Data extraction, joins, CTEs and window functions |
+| Excel | Formulas, reporting templates and automation |
+| Power BI | Data modeling, DAX and interactive reporting |
+| R | Statistical computing and analysis |
+| Statistics | Descriptive and inferential statistics |
+| Machine Learning | Regression, classification and clustering |
+| Time Series | Forecasting and temporal validation |
+| Templates | Reusable analytical and reporting workflows |
 
-The six arguments are the input table, lookup table, input key, lookup key, value to retrieve and new output column. Set the output type to match your data after the join. A separate check for blank sales keys is `fnFindMissingValues(stg_Sales, "LineID")`.
+## Reusable Functions
 
-| MatchStatus | Meaning | Output |
-|---|---|---|
-| MATCHED | One lookup record | Its value, possibly null |
-| NO_MATCH | Key present, no matching row | null |
-| MISSING_KEY | Missing input key | null |
-| DUPLICATE | Several matching lookup records | null |
+### Power Query M
 
-### Two-line example
+| Function | Description |
+|---|---|
+| [fnIsMissing](power_query/06_custom_functions/fnIsMissing.pq) | Detect null, empty and whitespace-only values |
+| [fnFindMissingValues](power_query/04_data_validation/fnFindMissingValues.pq) | Identify records with missing values in a specified column |
+| [fnAddUniqueLookup](power_query/05_merging_joining/fnAddUniqueLookup.pq) | Attach lookup values while preventing row multiplication from duplicate matches |
 
-| Product | LineID | Net sales | Note |
-|---|---|---:|---|
-| P-001 | SO-202501-004-01 | €98.45 | null |
-| P-005 | SO-202501-004-02 | €321.75 | Confirm delivery date |
+## Testing and Validation
 
-The two rows total €420.20. A second note on the P-005 line must leave the total unchanged and return DUPLICATE on that line. Fix the notes at their source.
+Reusable functions are accompanied by test cases covering
+expected behavior, edge cases and potential data quality issues.
 
-### Scope and limits
-
-- Text keys are trimmed for matching. Matching is case-sensitive. Preserve leading zeros at import. Numeric keys trigger an error. Missing keys cannot match.
-- Reserve the names `__JoinKey`, `__Matches` and `MatchStatus` in the input table and `__JoinKey` in the lookup table. Use a fresh name for the output.
-- Existing duplicate sales lines stay in the input. Check primary-key uniqueness separately before publishing totals. Use a separate left anti join to find orphan notes.
-- The check query embeds copies of the functions. If you edit a function, replace its embedded copy before rerunning this snapshot. Source files are independent of Excel after the initial paste.
-- The original [Excel Sales Operations project](https://github.com/pasxalisag/excel-sales-operations-automation) supplied the workflow and synthetic data. This is a generalized implementation. The sample values were checked independently in Python. Run the M tests in Excel before relying on them.
-
-### Control values
-
-| Period | Lines | Units | Net sales in cents |
+| Test Suite | Test Cases | Passed | Failed |
 |---|---:|---:|---:|
-| Jan–Feb | 24 | 165 | 305950 |
-| Jan–Mar | 36 | 251 | 490125 |
+| [Power Query Validation and Lookup Tests](power_query/08_testing/RunChecks.pq) | 20 | 20 | 0 |
 
-The tests use whole cents so a one-cent difference is visible. The final March case still expects one note.
+The initial test suite was executed successfully in Microsoft
+Excel Power Query using synthetic test data.
+
+## Case Studies
+
+### Sales Operations Automation
+
+A practical implementation of automated sales data integration,
+manual note preservation and data quality monitoring.
+
+Key techniques include:
+
+- Folder-based data ingestion
+- Dynamic source paths
+- Data type management
+- Missing value detection
+- Duplicate identification
+- Referential integrity checks
+- Duplicate-safe data merging
+- Automated reconciliation
+- Conditional KPI publication
+
+[View the codebook example](case_studies/sales_operations_automation/example.pq)
+
+[View the original project](https://github.com/pasxalisag/excel-sales-operations-automation)
+
+## Getting Started
+
+1. Select the relevant module.
+2. Review its documentation and requirements.
+3. Examine the example inputs and expected outputs.
+4. Run the available tests.
+5. Adapt the implementation to your dataset and business rules.
+
+Each module documents its own dependencies and usage instructions.
+
+## Development Principles
+
+- Reusability
+- Readability
+- Reproducibility
+- Data integrity
+- Explicit error handling
+- Independent validation
+- Practical business relevance
+
+## Data Policy
+
+Examples and test cases use synthetic data.
+Confidential business information and private client datasets
+must remain outside the repository.
+
+## Development Status
+
+This repository is under active development.
+
+New techniques are added progressively as they are implemented,
+tested and documented through practical analytical projects.
+
+## Author
+
+**Paschalis Angelopoulos**
+
+Data Science | Business Intelligence | Data Quality | Automation
+
+[GitHub Profile](https://github.com/pasxalisag)
