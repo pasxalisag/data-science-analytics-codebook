@@ -61,3 +61,50 @@ The two rows total €420.20. A second note on the P-005 line must leave the tot
 | Jan–Mar | 36 | 251 | 490125 |
 
 The tests use whole cents so a one-cent difference is visible. The final March case still expects one note.
+
+## 02 · Report exceptions from multiple checks
+
+An order line is missing two IDs. A different line has two delivery notes. Which rows does the operator need to fix? This example reports three exceptions across two checks. It keeps both notes visible without adding rows to the sales table.
+
+### Run in a blank Excel workbook
+
+Create one **Blank Query** per row, in order. Open **Home → Advanced Editor**, replace the placeholder with the linked file contents, and name each query exactly as shown. Keep the function as a connection. The test and example call that function directly and use in-memory data.
+
+| Query name | File | Expected preview |
+|---|---|---|
+| `fnBuildExceptions` | [Function](06_custom_functions/fnBuildExceptions.pq) | Five parameters. No manual invocation needed. |
+| `test_fnBuildExceptions` | [12 checks](08_testing/test_fnBuildExceptions.pq) | 12 rows, all `PASS`. The seventh check expects `null`. |
+| `example_Exceptions` | [Sales and notes](../case_studies/sales_operations_automation/exception_reporting.pq) | 3 rows, 10 columns. |
+
+The 20 checks in recipe 01 remain separate. Rerun both test queries after changing the code they exercise.
+
+### Read the result
+
+| Severity | QualityCheck | LineID | Field | Note |
+|---|---|---|---|---|
+| CRITICAL | Missing Required IDs | SO-202501-005-01 | CustomerID, ProductID | null |
+| WARNING | Duplicate Note Line IDs | SO-202501-004-02 | LineID | Confirm delivery date |
+| WARNING | Duplicate Note Line IDs | SO-202501-004-02 | LineID | Second delivery confirmation |
+
+Each flagged input row produces one exception. Both warning rows carry `Occurrences = 2` because they share a key. Count rows for the warning total. Summing that column would double-count the group. In the sales workbook, a critical issue blocks publication and a warning leaves sales visible. The workbook controls enforce that policy. The function only labels rows.
+
+**Try a recovery test.** Remove the second note and the comma separating the two note rows. One critical row should remain. Replace the two missing IDs on the first sales row with `"C-007"` and `"P-001"`. The result should now have zero rows and retain all ten columns.
+
+### Reuse the formatter
+
+Pass a table of rows already flagged by a check, then its name, severity, field name and source label. For example, an inventory check can map its source key to the shared output schema before formatting.
+
+```powerquery
+let
+    Flagged = #table({"MovementID", "Units"}, {{"M-001", -5}}),
+    Mapped = Table.RenameColumns(Flagged, {{"MovementID", "LineID"}}),
+    Result = fnBuildExceptions(Mapped, "Negative units", "CRITICAL", "Units", "Inventory")
+in
+    Result
+```
+
+- The output schema is sales-oriented. Map the source key to `LineID` and optional context to `OrderID` and `Source.Name`. Unavailable context becomes `null`.
+- Use the exact source field name. A missing column can look like a blank value. Check required input columns separately. Passing `MissingFields` uses that text as the field description and leaves `InvalidValue` blank.
+- Text conversion uses `el-GR`. Conversion failures appear as `[ERROR]`. Keep the original typed data for calculations.
+- Expand grouped note lists before calling the function. If both columns exist, `Notes` takes precedence over `Note`. Supply numeric counts in `Occurrences`.
+- The example covers two of the nine checks in the [sales workbook](https://github.com/pasxalisag/excel-sales-operations-automation/tree/d18d423). It does not read or modify that workbook.
