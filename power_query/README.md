@@ -6,7 +6,7 @@ A sales coordinator needs one delivery note on one product line. Joining by orde
 ### Run the checks in Excel
 
 1. Open a blank workbook. Select **Data → Get Data → From Other Sources → Blank Query**.
-2. Open [RunChecks.pq](power_query/08_testing/RunChecks.pq) as plain text in VS Code. Copy the entire file into **Home → Advanced Editor**, replacing the placeholder.
+2. Open [RunChecks.pq](08_testing/RunChecks.pq) as plain text in VS Code. Copy the entire file into **Home → Advanced Editor**, replacing the placeholder.
 3. Select **Done**. Expect 20 rows with `Result = PASS`. Filter for `FAIL` or `ERROR` to investigate. In the two tests that expect a blank note, `null` is intentional.
 4. Close the workbook without saving if you only wanted a trial. The query contains its own sample rows and functions. It does not read or modify an external file.
 
@@ -16,10 +16,10 @@ Create one blank Power Query query per file. Use the exact name in the first col
 
 | Query | File | Purpose |
 |---|---|---|
-| fnIsMissing | [M](power_query/06_custom_functions/fnIsMissing.pq) | Recognize null, empty text and whitespace. Keep zero and false. |
-| fnFindMissingValues | [M](power_query/04_data_validation/fnFindMissingValues.pq) | Return rows whose chosen field is missing. Requires fnIsMissing. |
-| fnAddUniqueLookup | [M](power_query/05_merging_joining/fnAddUniqueLookup.pq) | Preserve the original rows and add a single lookup value and its status. Requires fnIsMissing. |
-| Example | [M](case_studies/sales_operations_automation/example.pq) | Run the two-line example after creating the functions. |
+| fnIsMissing | [M](06_custom_functions/fnIsMissing.pq) | Recognize null, empty text and whitespace. Keep zero and false. |
+| fnFindMissingValues | [M](04_data_validation/fnFindMissingValues.pq) | Return rows whose chosen field is missing. Requires fnIsMissing. |
+| fnAddUniqueLookup | [M](05_merging_joining/fnAddUniqueLookup.pq) | Preserve the original rows and add a single lookup value and its status. Requires fnIsMissing. |
+| Example | [M](../case_studies/sales_operations_automation/example.pq) | Run the two-line example after creating the functions. |
 
 For a workbook that already has queries named `stg_Sales` and `stg_Notes`, use this expression in a new blank query.
 
