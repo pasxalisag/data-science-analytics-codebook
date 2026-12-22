@@ -108,3 +108,32 @@ in
 - Text conversion uses `el-GR`. Conversion failures appear as `[ERROR]`. Keep the original typed data for calculations.
 - Expand grouped note lists before calling the function. If both columns exist, `Notes` takes precedence over `Note`. Supply numeric counts in `Occurrences`.
 - The example covers two of the nine checks in the [sales workbook](https://github.com/pasxalisag/excel-sales-operations-automation/tree/d18d423). It does not read or modify that workbook.
+
+## 03 · Decide whether a sales report can be published
+
+A missing customer reference blocks publication. An inactive product needs review but leaves sales visible. Keep the decision separate from the exception list so operators still see every warning.
+
+1. In a blank workbook create [fnQualityGate](06_custom_functions/fnQualityGate.pq) as a connection-only blank query with that exact name. Paste the source into the Power Query Advanced Editor.
+2. Create [test_fnQualityGate](08_testing/test_fnQualityGate.pq) the same way. Expect ten PASS results. A PASS on the failed critical case means the gate correctly returned false.
+3. In a copy of the sales workbook, after adding the function, try this expression in a separate blank query.
+
+```powerquery
+fnQualityGate(ctl_QualityResults, Table.RowCount(raw_Sales))
+```
+
+The function accepts a table with Severity and Status plus a count of sales rows. It requires positive volume, known severities, at least one critical rule and PASS for every critical rule. It rejects missing columns and evaluation failures inside the decision. A WARNING alone cannot establish readiness.
+
+Keep the detail report available when publication is blocked. Validate the rule inventory separately because a missing critical rule cannot be inferred from the remaining rows. Time a loaded output after reopening Excel when comparing implementations. A connection-only preview may perform less work.
+
+This standalone exercise models the workbook policy. The tests use in-memory fixtures and do not read external files.
+
+### Read the test results
+
+| Sales rows | Rule outcomes | Ready |
+|---:|---|---|
+| 24 | Critical PASS and warning FAIL | true |
+| 24 | Critical PASS and critical FAIL | false |
+| 24 | Only warnings, even if they pass | false |
+| 0 | All critical rules pass | false |
+
+The [sales workbook at 6ffbb7c](https://github.com/pasxalisag/excel-sales-operations-automation/tree/6ffbb7c) uses eight critical checks and six warnings. This function accepts other rule sets too. Use exact uppercase labels and a row count from the unfiltered source. A count from an output already gated by this decision would create a circular dependency.
